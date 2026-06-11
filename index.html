@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>祎阳 · Vicky × Musein 战略合作框架</title>
+<meta name="description" content="祎阳 · Vicky × Musein 战略合作框架 — AI 创作教育试点合作提案" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.14.2/gsap.min.js"></script>
+<style>
+  :root{
+    --bg:#0A0A0A;
+    --surface:#111110;
+    --surface-2:rgba(20,20,18,.72);
+    --text:#F5F4EF;
+    --muted:#A8A59C;
+    --line:rgba(245,244,239,.12);
+    --accent:#FF6B6B;
+    --accent-soft:rgba(255,107,107,.14);
+    --grad-1:#FF8E53;
+    --grad-2:#FFD166;
+    --grad-3:#06D6A0;
+    --grad-4:#4CC9F0;
+    --grad-5:#B388FF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Noto Sans SC','Geist',system-ui,sans-serif;font-weight:400;letter-spacing:.01em;-webkit-font-smoothing:antialiased}
+  body::before{
+    content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(900px 500px at 85% 10%, rgba(255,107,107,.10), transparent 60%),
+      radial-gradient(700px 500px at 10% 90%, rgba(76,201,240,.06), transparent 60%),
+      linear-gradient(180deg, #0A0A0A 0%, #070707 100%);
+  }
+  canvas#particles{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.55}
+
+  /* ===== Slide System ===== */
+  .deck{position:fixed;inset:0;z-index:5}
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:5vh 7vw;opacity:0;visibility:hidden;transform:translateX(60px);will-change:opacity,transform}
+  .slide.active{opacity:1;visibility:visible;transform:translateX(0)}
+
+  /* ===== Top Bar ===== */
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:22px 7vw;font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:500}
+  .brand-mark{height:26px;width:auto;display:block;filter:drop-shadow(0 0 8px rgba(255,107,107,.3))}
+  .brand-name{color:var(--text);letter-spacing:.06em}
+  .meta{display:flex;gap:22px}
+  .meta span::before{content:'— ';color:var(--accent);opacity:.6}
+
+  /* ===== Bottom Progress ===== */
+  .progress{position:fixed;bottom:0;left:0;right:0;z-index:10;height:2px;background:rgba(245,244,239,.06)}
+  .progress-bar{height:100%;background:linear-gradient(90deg,var(--accent),#FFD166);width:0%;transition:width .6s cubic-bezier(.2,.9,.2,1);box-shadow:0 0 12px rgba(255,107,107,.5)}
+
+  /* ===== Nav Controls ===== */
+  .nav{position:fixed;bottom:28px;right:7vw;z-index:10;display:flex;gap:10px;align-items:center}
+  .nav button{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--text);width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:14px;transition:all .25s ease;backdrop-filter:blur(8px)}
+  .nav button:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .counter{font-family:'Geist Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.12em;margin-right:6px}
+  .counter .cur{color:var(--text);font-weight:500}
+
+  /* ===== Typography ===== */
+  .eyebrow{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin-bottom:22px;display:flex;align-items:center;gap:14px}
+  .eyebrow::before{content:'';width:34px;height:1px;background:var(--accent)}
+  h1.hero{font-family:'Noto Serif SC',serif;font-weight:700;font-size:clamp(44px,6.2vw,84px);line-height:1.08;letter-spacing:-.015em;max-width:22ch}
+  h1.hero .amp{background:linear-gradient(90deg,var(--accent),#FFD166);-webkit-background-clip:text;background-clip:text;color:transparent;font-style:italic}
+  .subtitle{font-size:clamp(16px,1.3vw,19px);color:var(--muted);margin-top:28px;max-width:52ch;line-height:1.7}
+  h2.slide-title{font-family:'Noto Serif SC',serif;font-weight:600;font-size:clamp(30px,3.2vw,46px);line-height:1.2;letter-spacing:-.01em;margin-bottom:10px}
+  h3.card-title{font-family:'Noto Serif SC',serif;font-weight:600;font-size:20px;line-height:1.35;margin-bottom:10px}
+  p.body{font-size:15px;line-height:1.8;color:#D8D5CC}
+  .muted{color:var(--muted)}
+
+  /* ===== Cover specific ===== */
+  .cover-meta{margin-top:46px;display:flex;gap:40px;flex-wrap:wrap;font-family:'Geist Mono',monospace;font-size:12px;color:var(--muted);letter-spacing:.1em}
+  .cover-meta b{color:var(--text);font-weight:500;display:block;margin-bottom:4px;letter-spacing:.2em;text-transform:uppercase;font-size:10px}
+
+  /* ===== Blockquote ===== */
+  blockquote.thesis{
+    font-family:'Noto Serif SC',serif;font-weight:600;font-size:clamp(19px,1.7vw,25px);
+    line-height:1.55;color:var(--text);
+    border-left:2px solid var(--accent);padding:6px 0 6px 28px;margin:28px 0 32px;max-width:44ch
+  }
+
+  /* ===== Glass Card ===== */
+  .glass{
+    background:var(--surface-2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border:1px solid var(--line);border-radius:14px;padding:26px;position:relative;overflow:hidden
+  }
+  .glass::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.04),transparent 40%);pointer-events:none}
+  .glass.accent{border-color:rgba(255,107,107,.3);box-shadow:0 0 0 1px rgba(255,107,107,.08) inset,0 18px 40px -24px rgba(255,107,107,.35)}
+
+  /* ===== Grids ===== */
+  .grid{display:grid;gap:18px}
+  .g-2{grid-template-columns:repeat(2,1fr)}
+  .g-3{grid-template-columns:repeat(3,1fr)}
+  .g-4{grid-template-columns:repeat(4,1fr)}
+  @media (max-width:900px){.g-2,.g-3,.g-4{grid-template-columns:1fr}}
+
+  /* ===== Table ===== */
+  table.matrix{width:100%;border-collapse:collapse;font-size:14px}
+  table.matrix th,table.matrix td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.55}
+  table.matrix th{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500}
+  table.matrix td:first-child{color:#FFD166;font-weight:500}
+  table.matrix td:nth-child(2),table.matrix td:nth-child(3){color:#D8D5CC}
+  table.matrix tr:last-child td{border-bottom:none}
+
+  /* ===== Role / Phase Card ===== */
+  .role-tag{display:inline-block;font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:4px 10px;border-radius:999px;margin-bottom:14px}
+  .phase-num{font-family:'Geist Mono',monospace;font-size:13px;color:var(--accent);letter-spacing:.2em;margin-bottom:6px}
+  .phase-title{font-family:'Noto Serif SC',serif;font-size:22px;font-weight:600;margin-bottom:14px}
+  .phase-meta{font-family:'Geist Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;margin-top:14px}
+
+  /* ===== List ===== */
+  ul.clean{list-style:none;display:flex;flex-direction:column;gap:14px}
+  ul.clean li{display:flex;gap:14px;font-size:15px;line-height:1.7;color:#D8D5CC}
+  ul.clean li::before{content:'';flex-shrink:0;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:12px;box-shadow:0 0 10px var(--accent)}
+
+  /* ===== Timeline ===== */
+  .timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media (max-width:900px){.timeline{grid-template-columns:1fr}}
+  .tl-card{padding:28px;position:relative}
+  .tl-card .tl-tag{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+  .tl-card h3{font-family:'Noto Serif SC',serif;font-size:20px;margin-bottom:14px}
+  .tl-card ol{list-style:none;counter-reset:item;display:flex;flex-direction:column;gap:10px}
+  .tl-card ol li{counter-increment:item;font-size:13.5px;line-height:1.65;color:#D8D5CC;padding-left:24px;position:relative}
+  .tl-card ol li::before{content:counter(item,decimal-leading-zero);position:absolute;left:0;top:0;font-family:'Geist Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:.1em}
+
+  /* ===== Value card big letter ===== */
+  .big-letter{font-family:'Noto Serif SC',serif;font-size:56px;font-weight:700;line-height:1;background:linear-gradient(135deg,var(--accent),#FFD166);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:14px;display:inline-block}
+
+  /* ===== Footer of closing slide ===== */
+  .closing-cta{margin-top:40px;display:flex;gap:14px;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border:1px solid var(--line);border-radius:999px;font-family:'Geist Mono',monospace;font-size:12px;color:var(--text);letter-spacing:.1em}
+  .pill .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+
+  /* ===== Slide number ===== */
+  .slide-num{position:absolute;top:40px;right:7vw;font-family:'Geist Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.2em}
+  .slide-num b{color:var(--text);font-weight:500}
+
+  /* ===== Callout ===== */
+  .callout{font-family:'Geist Mono',monospace;font-size:12px;color:var(--muted);letter-spacing:.08em;margin-top:18px;padding:10px 14px;border:1px dashed var(--line);border-radius:8px;display:inline-block}
+  .callout .k{color:var(--accent)}
+
+  /* ===== Reveal utility ===== */
+  /* Text/cards are visible by default; GSAP animates them with from() so the page works even if JS fails */
+  .reveal{opacity:1}
+
+  /* Small tagline */
+  .small{font-size:12px;color:var(--muted);line-height:1.6}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="topbar">
+  <div class="brand">
+    <img class="brand-mark" src="musein-mark.png" alt="Musein" />
+    <span class="brand-name">目音&nbsp;Musein</span>
+  </div>
+  <div class="meta">
+    <span>Strategic Cooperation</span>
+    <span>External Proposal</span>
+    <span>2026.06.11</span>
+  </div>
+</div>
+
+<div class="deck" id="deck">
+
+  <!-- ============ SLIDE 1 : COVER ============ -->
+  <section class="slide active" data-slide="0">
+    <div class="eyebrow reveal">External Proposal · 外部引荐用</div>
+    <h1 class="hero">
+      <span class="reveal">祎阳&nbsp;·&nbsp;Vicky</span>
+      <span class="amp reveal"> × </span>
+      <span class="reveal">Musein</span>
+      <br>
+      <span class="reveal" style="font-size:.55em;color:var(--muted);font-weight:400">战略合作框架&nbsp;/&nbsp;Strategic Cooperation Framework</span>
+    </h1>
+    <p class="subtitle reveal">面向艺术留学、作品集与 AI 影像创作人群，共同探索可教学、可交付、可展示、可复用的 <b style="color:var(--text)">作品集级 AI 创作路径</b>。</p>
+    <div class="cover-meta reveal">
+      <div><b>Client</b>Musein.cn</div>
+      <div><b>Partner</b>祎阳 · Vicky Group</div>
+      <div><b>Audience</b>Vicky · SFK · 教授</div>
+      <div><b>Status</b>Draft v1.1</div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 2 : THESIS ============ -->
+  <section class="slide" data-slide="1">
+    <span class="slide-num"><b>02</b>&nbsp;/&nbsp;12</span>
+    <div class="eyebrow reveal">01 · 合作命题</div>
+    <h2 class="slide-title reveal">把 AI 创作工作流<br>变成艺术教育中的 <span style="color:var(--accent)">可教学路径</span></h2>
+    <blockquote class="thesis reveal">把 Musein 的 AI 创作工作流，转化为艺术教育场景中可教学、可交付、可展示、可复用的作品集级创作路径。</blockquote>
+    <p class="body reveal" style="max-width:54ch">这不是单纯的软件培训，也不是一次性的课程销售。合作目标是建立一个能够连接 <b style="color:var(--text)">平台能力、课程设计、学生作品、教授评价、商业实践</b> 的 AI-native 创作教育体系。</p>
+    <div class="callout reveal" style="margin-top:34px"><span class="k">KEY →</span>&nbsp;不是卖工具 · 而是共建教育生态</div>
+  </section>
+
+  <!-- ============ SLIDE 3 : VALUE MATRIX ============ -->
+  <section class="slide" data-slide="2">
+    <span class="slide-num"><b>03</b>&nbsp;/&nbsp;12</span>
+    <div class="eyebrow reveal">02 · 双向价值</div>
+    <h2 class="slide-title reveal">为什么现在是最好的合作时机</h2>
+    <div style="margin-top:30px">
+      <table class="matrix reveal">
+        <thead><tr><th style="width:26%">机会窗口</th><th>对 SFK / 艺术教育的价值</th><th>对 Musein 的价值</th></tr></thead>
+        <tbody>
+          <tr><td>AI 进入作品集与影像课程</td><td>帮助学生掌握新一代创作方法，而非单点工具</td><td>验证 Musein 在高意图艺术教育场景的真实路径</td></tr>
+          <tr><td>项目制成为课程核心</td><td>课程结果可成为申请素材或商业实践样例</td><td>沉淀模板、案例、工作流与产品反馈资产</td></tr>
+          <tr><td>教授 / 导师评价体系</td><td>提升课程可信度、审美标准与教学边界</td><td>将 AI 生成提升为"可被评价的创作流程"</td></tr>
+          <tr><td>真实学生反馈</td><td>贴近学生的学习压力、审美与创作习惯</td><td>发现产品、模板、节点工作流的改进方向</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 4 : ROLES ============ -->
+  <section class="slide" data-slide="3">
+    <span class="slide-num"><b>04</b>&nbsp;/&nbsp;12</span>
+    <div class="eyebrow reveal">03 · 合作架构</div>
+    <h2 class="slide-title reveal">五方协作的角色与贡献</h2>
+    <div class="grid g-3" style="margin-top:28px">
+      <div class="glass reveal">
+        <span class="role-tag">Platform</span>
+        <h3 class="card-title">Musein.ai</h3>
+        <p class="body">AI 创作平台与创作运行时：工作区、模板、AI 视频工作流、节点流程、AI critic、案例沉淀。</p>
+      </div>
+      <div class="glass reveal">
+        <span class="role-tag">Teaching</span>
+        <h3 class="card-title">Vicky · 张锦缦</h3>
+        <p class="body">课程设计与教学合作方：把 Musein 工作流翻译成艺术教育课程、带教、点评与学生反馈。</p>
+      </div>
+      <div class="glass reveal">
+        <span class="role-tag">Validation</span>
+        <h3 class="card-title">SFK 相关负责人</h3>
+        <p class="body">课程合作与教育场景验证：评估课程与 SFK 教学体系、学生需求、品牌路径的适配性。</p>
+      </div>
+      <div class="glass reveal">
+        <span class="role-tag">Academic</span>
+        <h3 class="card-title">大学教授 / 学术顾问</h3>
+        <p class="body">学术与创作质量顾问：参与课程标准、作品评价维度、创作方法论与展示边界。</p>
+      </div>
+      <div class="glass reveal">
+        <span class="role-tag">Co-creator</span>
+        <h3 class="card-title">学生创作者代表</h3>
+        <p class="body">真实使用者与案例共创者：参与试点测试、学习路径反馈与作品集场景验证。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 5 : COOPERATION UNIT ============ -->
+  <section class="slide" data-slide="4">
+    <span class="slide-num"><b>05</b>&nbsp;/&nbsp;12</span>
+    <div class="eyebrow reveal">04 · 试点合作单元</div>
+    <h2 class="slide-title reveal">Yiyang-Vicky-Group<br>作为 <span style="color:var(--accent)">试点闭环</span> 的承载单位</h2>
+    <p class="body reveal" style="max-width:54ch;margin-top:20px">本阶段可将 <b style="color:var(--text)">Yiyang-Vicky-Group</b> 作为试点合作单元，用于承载"教师课程设计 + 学生侧反馈 + Musein 平台验证"的闭环。</p>
+    <div class="grid g-2" style="margin-top:34px">
+      <div class="glass accent reveal">
+        <h3 class="card-title" style="color:var(--accent)">待确认 · 合作主体</h3>
+        <ul class="clean" style="margin-top:16px">
+          <li>Vicky 以个人、SFK 授权老师，还是其他主体参与</li>
+          <li>SFK 是否作为机构合作方进入</li>
+          <li>教授 / 顾问的参与身份与署名边界</li>
+          <li>学生作品、身份、学校信息、案例展示的授权范围</li>
+        </ul>
+      </div>
+      <div class="glass reveal">
+        <h3 class="card-title">试点单元 · 当前定位</h3>
+        <p class="body" style="margin-top:12px">该合作单元当前仅用于 <b style="color:var(--text)">项目协作与沟通</b>，不代表已成立法律实体、签约主体或收款主体。</p>
+        <div class="callout" style="margin-top:20px"><span class="k">NOTE →</span>&nbsp;正式合作前需单独确认商业条款、知识产权、证书与结算规则。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 6 : PILOT PHASES ============ -->
+  <section class="slide" data-slide="5">
+    <span class="slide-num"><b>06</b>&nbsp;/&nbsp;12</span>
+    <div class="eyebrow reveal">05 · 试点三阶段</div>
+    <h2 class="slide-title reveal">从对齐到首期 Cohort 的渐进路径</h2>
+    <div class="timeline" style="margin-top:34px">
+      <div class="glass tl-card reveal">
+        <div class="tl-tag">Phase 0</div>
+        <div class="phase-title">初步对齐</div>
+        <p class="body small">判断三方是否值得进入小规模教学试点。</p>
+        <div class="phase-meta">Musein · Vicky · SFK · 教授</div>
+      </div>
+      <div class="glass tl-card accent reveal">
+        <div class="tl-tag">Phase 1</div>
+        <div class="phase-title">小范围教学试点</div>
+        <p class="body small">1 名学生代表 + 3–5 名内部测试学生，或先做 1 个完整样板项目。</p>
+        <div class="phase-meta">建议周期 · 2–3 周</div>
+      </div>
+      <div class="glass tl-card reveal">
+        <div class="tl-tag">Phase 2</div>
+        <div class="phase-title">首期课程决策</div>
+        <p class="body small">完成 closed pilot 后，共同判断是否启动首期付费或半公开 cohort。</p>
+        <div class="phase-meta">基于试点结果决策</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 7 : DELIVERABLES ============ -->
+  <section class="slide" data-slide="6">
+    <span class="slide-num"><b>07</b>&nbsp;/&nbsp;12</span>
+    <div class="eyebrow reveal">06 · Phase 1 交付物</div>
+    <h2 class="slide-title reveal">六大核心交付</h2>
+    <div class="grid g-3" style="margin-top:28px">
+      <div class="glass reveal">
+        <span class="big-letter">01</span>
+        <h3 class="card-title">5 次课课程大纲</h3>
+        <p class="body small">AI 视频创作课程结构，映射 Musein 平台能力。</p>
+        <div class="phase-meta" style="margin-top:10px">Vicky + Musein</div>
+      </div>
+      <div class="glass reveal">
+        <span class="big-letter">02</span>
+        <h3 class="card-title">Musein 样板工作流</h3>
+        <p class="body small">从创意、分镜、画面、视频到输出的完整路径。</p>
+        <div class="phase-meta" style="margin-top:10px">Musein</div>
+      </div>
+      <div class="glass reveal">
+        <span class="big-letter">03</span>
+        <h3 class="card-title">作品集级项目 Brief</h3>
+        <p class="body small">面向作品集 / 创意短片的项目题目与成果标准。</p>
+        <div class="phase-meta" style="margin-top:10px">Vicky + Musein + 顾问</div>
+      </div>
+      <div class="glass reveal">
+        <span class="big-letter">04</span>
+        <h3 class="card-title">作品评价 Rubric</h3>
+        <p class="body small">画面、叙事、角色一致性、风格控制、表达完整度。</p>
+        <div class="phase-meta" style="margin-top:10px">顾问 + Vicky + Musein</div>
+      </div>
+      <div class="glass reveal">
+        <span class="big-letter">05</span>
+        <h3 class="card-title">学生反馈 Memo</h3>
+        <p class="body small">学习曲线、功能卡点、作品集相关性、课程可理解性。</p>
+        <div class="phase-meta" style="margin-top:10px">学生代表 + Musein</div>
+      </div>
+      <div class="glass reveal">
+        <span class="big-letter">06</span>
+        <h3 class="card-title">内部展示样板</h3>
+        <p class="body small">一份可内部展示的样板作品；公开展示需另行授权。</p>
+        <div class="phase-meta" style="margin-top:10px">All</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 8 : STRATEGIC VALUE ============ -->
+  <section class="slide" data-slide="7">
+    <span class="slide-num"><b>08</b>&nbsp;/&nbsp;12</span>
+    <div class="eyebrow reveal">07 · 三方战略价值</div>
+    <h2 class="slide-title reveal">合作对每一方的长期意义</h2>
+    <div class="grid g-3" style="margin-top:34px">
+      <div class="glass reveal">
+        <span class="role-tag">For SFK</span>
+        <h3 class="card-title" style="margin-top:12px">先发样板</h3>
+        <ul class="clean" style="margin-top:14px;font-size:13.5px">
+          <li>建立 AI 影像与 AIGC 创作课程的先发样板</li>
+          <li>将 AI 工具训练升级为项目制作品产出</li>
+          <li>为作品集、创意短片、商业实践课程提供新增长模块</li>
+          <li>通过 Musein 沉淀可复用教学资产与学生案例</li>
+        </ul>
+      </div>
+      <div class="glass reveal">
+        <span class="role-tag">For Advisors</span>
+        <h3 class="card-title" style="margin-top:12px">学术定义权</h3>
+        <ul class="clean" style="margin-top:14px;font-size:13.5px">
+          <li>将 AI 创作纳入可评价的学术 / 创作标准</li>
+          <li>参与定义 AI 时代的影像作品质量与表达方式</li>
+          <li>帮助学生理解创意判断、叙事结构与技术执行的关系</li>
+        </ul>
+      </div>
+      <div class="glass reveal">
+        <span class="role-tag">For Musein</span>
+        <h3 class="card-title" style="margin-top:12px">场景验证</h3>
+        <ul class="clean" style="margin-top:14px;font-size:13.5px">
+          <li>验证艺术教育人群是否适合作为高意图创作者入口</li>
+          <li>将平台能力转化为可教学的课程工作流</li>
+          <li>获得真实学生反馈、课程模板与案例资产</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 9 : BENEFIT ALLOCATION ============ -->
+  <section class="slide" data-slide="8">
+    <span class="slide-num"><b>09</b>&nbsp;/&nbsp;12</span>
+    <div class="eyebrow reveal">08 · 利益分配框架</div>
+    <h2 class="slide-title reveal">基于角色的 <span style="color:var(--accent)">贡献分配</span> 机制</h2>
+    <p class="body reveal" style="max-width:54ch;margin-top:10px">课程体系作为独立业务单元（BU），各方经济回报与其实际贡献类型和角色绑定。本节为方向性框架，具体比例需在正式协议中确认。</p>
+    <div class="grid g-2" style="margin-top:24px">
+      <div class="glass accent reveal">
+        <span class="role-tag">BU Model</span>
+        <h3 class="card-title" style="margin-top:10px">课程 = 独立业务单元</h3>
+        <ul class="clean" style="margin-top:12px;font-size:13.5px">
+          <li>课程交付至少打平：覆盖教学、平台 credits、运营和合作方成本</li>
+          <li>将学生转化为平台用户：毕业生成为订阅用户、credits 消费者和创作者</li>
+        </ul>
+      </div>
+      <div class="glass reveal">
+        <span class="role-tag">Roles</span>
+        <h3 class="card-title" style="margin-top:10px">五类角色 · 贡献分配</h3>
+        <ul class="clean" style="margin-top:12px;font-size:13px">
+          <li><b style="color:#FFD166">A 平台方</b> — 平台订阅、credits、工作区等产品经济</li>
+          <li><b style="color:#FFD166">B 课程/IP方</b> — 课程收入中按贡献分配；需交付验收</li>
+          <li><b style="color:#FFD166">C 渠道方</b> — 推荐奖励；需归因记录和单独审批</li>
+          <li><b style="color:#FFD166">案例贡献方</b> — 一次性或项目制补偿</li>
+          <li><b style="color:#FFD166">商业项目方</b> — 按项目 SOW 单独分配</li>
+        </ul>
+      </div>
+      <div class="glass reveal">
+        <span class="role-tag">Settlement</span>
+        <h3 class="card-title" style="margin-top:10px">结算流程</h3>
+        <p class="body small" style="margin-top:8px;font-family:'Geist Mono',monospace;font-size:12px;line-height:1.8;color:var(--muted)">总收款 → 扣除退款/税费/手续费<br>→ 扣除直接交付成本<br>→ 扣除教学 credits / 基础设施成本<br>→ <b style="color:var(--text)">净可分配金额</b> → 按角色分配</p>
+        <div class="callout" style="margin-top:14px"><span class="k">NOTE →</span>&nbsp;净可分配金额是唯一分配基数</div>
+      </div>
+      <div class="glass reveal">
+        <span class="role-tag">Pilot + Contract</span>
+        <h3 class="card-title" style="margin-top:10px">试点期 &amp; 正式协议</h3>
+        <ul class="clean" style="margin-top:12px;font-size:13.5px">
+          <li>试点期采用保守结构；不设永久平台收入分成</li>
+          <li>Vicky 里程碑制课程补偿，交付验收后支付</li>
+          <li>学生案例贡献制优先；推荐佣金需审批</li>
+          <li>上行期权：可复制 cohort → 升级为正式 Role B + C</li>
+        </ul>
+        <div class="callout" style="margin-top:14px"><span class="k">CONTRACT →</span>&nbsp;10 项正式协议预留事项待确认</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 10 : BOUNDARIES ============ -->
+  <section class="slide" data-slide="9">
+    <span class="slide-num"><b>10</b>&nbsp;/&nbsp;12</span>
+    <div class="eyebrow reveal">09 · 讨论边界</div>
+    <h2 class="slide-title reveal">健康合作的 <span style="color:var(--accent)">五条底线</span></h2>
+    <p class="body reveal" style="margin-top:14px;max-width:50ch">为保证合作健康推进，建议在初期明确以下边界：</p>
+    <div class="grid g-2" style="margin-top:28px">
+      <div class="glass reveal">
+        <ul class="clean">
+          <li><b style="color:var(--text)">不承诺结果</b> — 不承诺录取结果、作品集结果或商业变现结果。</li>
+          <li><b style="color:var(--text)">授权优先</b> — 不在未授权情况下使用学生姓名、学校、作品或肖像。</li>
+          <li><b style="color:var(--text)">背书克制</b> — 不在未确认前使用各方公开联合背书。</li>
+        </ul>
+      </div>
+      <div class="glass reveal">
+        <ul class="clean">
+          <li><b style="color:var(--text)">署名清晰</b> — 证书、实习证明、评审署名、联合品牌露出需单独确认。</li>
+          <li><b style="color:var(--text)">条款独立</b> — 商业分成、课程定价、结算与知识产权需另行形成正式条款。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout reveal" style="margin-top:28px"><span class="k">PRINCIPLE →</span>&nbsp;§5 利益分配框架为方向性共识 · 具体商业条款需正式协议确认</div>
+  </section>
+
+  <!-- ============ SLIDE 11 : NEXT STEPS ============ -->
+  <section class="slide" data-slide="10">
+    <span class="slide-num"><b>11</b>&nbsp;/&nbsp;12</span>
+    <div class="eyebrow reveal">10 · 下一步</div>
+    <h2 class="slide-title reveal">7 天内的行动节奏</h2>
+    <div class="timeline" style="margin-top:30px">
+      <div class="glass tl-card reveal">
+        <div class="tl-tag">Today</div>
+        <ol>
+          <li>Vicky 将框架转发给 SFK 与教授，确认 30–45 分钟初步对齐</li>
+          <li>Musein 准备 10–12 分钟平台演示，聚焦 AI 视频创作工作流</li>
+          <li>对齐第一版 5 次课结构，以及希望教授重点反馈的问题</li>
+        </ol>
+      </div>
+      <div class="glass tl-card accent reveal">
+        <div class="tl-tag">Next 48h</div>
+        <ol>
+          <li>Musein 与 Vicky 完成一次课程结构工作会</li>
+          <li>与学生代表完成一次产品体验 / 作品集场景访谈</li>
+          <li>如反馈积极，安排一次三方正式对齐会议</li>
+        </ol>
+      </div>
+      <div class="glass tl-card reveal">
+        <div class="tl-tag">7 Days</div>
+        <ol>
+          <li>形成 closed pilot 的课程大纲、项目 brief 与样板工作流</li>
+          <li>确认试点学生、课程时间、评审方式与展示边界</li>
+          <li>决定是否进入首期小规模 cohort</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 12 : CLOSING ============ -->
+  <section class="slide" data-slide="11">
+    <div class="eyebrow reveal">11 · 邀请</div>
+    <h1 class="hero" style="font-size:clamp(38px,5vw,72px)">
+      <span class="reveal">一次小范围的</span><br>
+      <span class="reveal"><span class="amp">closed pilot</span>，</span><br>
+      <span class="reveal" style="color:var(--muted);font-weight:400;font-size:.7em">验证一个可长期共建的 AI 创作教育体系。</span>
+    </h1>
+    <div class="closing-cta reveal">
+      <span class="pill"><span class="dot"></span>30–45 分钟初步对齐</span>
+      <span class="pill"><span class="dot"></span>2–3 周小范围试点</span>
+      <span class="pill"><span class="dot"></span>基于结果决策 Cohort</span>
+    </div>
+    <div class="cover-meta reveal" style="margin-top:60px">
+      <div><b>Next Step</b>初步对齐会议</div>
+      <div><b>Contact</b>Musein · Vicky · SFK</div>
+      <div><b>Document</b>Draft v1.1 · 2026.06.11</div>
+    </div>
+  </section>
+
+</div>
+
+<div class="progress"><div class="progress-bar" id="progress"></div></div>
+
+<div class="nav">
+  <span class="counter"><span class="cur" id="curN">01</span>&nbsp;/&nbsp;<span id="totN">11</span></span>
+  <button id="prev" aria-label="上一页">←</button>
+  <button id="next" aria-label="下一页">→</button>
+</div>
+
+<script>
+  // ============ Particle Background ============
+  (function(){
+    const c=document.getElementById('particles'),ctx=c.getContext('2d');
+    let W,H,parts,mouse={x:-9999,y:-9999};
+    const palette=['#FF6B6B','#FFD166','#F5F4EF','#06D6A0','#4CC9F0','#B388FF'];
+    function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight}
+    function init(){
+      parts=[];const n=75;
+      for(let i=0;i<n;i++){
+        parts.push({
+          x:Math.random()*W,y:Math.random()*H,
+          vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.28,
+          r:Math.random()*1.4+.6,
+          col:palette[Math.floor(Math.random()*palette.length)],
+          a:Math.random()*.4+.2
+        });
+      }
+    }
+    function tick(){
+      ctx.clearRect(0,0,W,H);
+      for(let i=0;i<parts.length;i++){
+        const p=parts[i];
+        p.x+=p.vx;p.y+=p.vy;
+        if(p.x<0||p.x>W)p.vx*=-1;
+        if(p.y<0||p.y>H)p.vy*=-1;
+        ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle=p.col;ctx.globalAlpha=p.a;ctx.fill();
+        for(let j=i+1;j<parts.length;j++){
+          const q=parts[j],dx=p.x-q.x,dy=p.y-q.y,d=Math.sqrt(dx*dx+dy*dy);
+          if(d<140){
+            ctx.globalAlpha=(1-d/140)*.12;
+            ctx.strokeStyle=p.col;ctx.lineWidth=.6;
+            ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
+          }
+        }
+        const md=Math.sqrt((p.x-mouse.x)**2+(p.y-mouse.y)**2);
+        if(md<180){
+          ctx.globalAlpha=(1-md/180)*.25;
+          ctx.strokeStyle='#FF6B6B';ctx.lineWidth=.8;
+          ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(mouse.x,mouse.y);ctx.stroke();
+        }
+      }
+      ctx.globalAlpha=1;
+      requestAnimationFrame(tick);
+    }
+    window.addEventListener('resize',()=>{resize();init()});
+    window.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});
+    resize();init();tick();
+  })();
+
+  // ============ Slide Navigation ============
+  const slides=document.querySelectorAll('.slide');
+  const total=slides.length;
+  let current=0,busy=false;
+  const hasGSAP = typeof gsap !== 'undefined';
+  document.getElementById('totN').textContent=String(total).padStart(2,'0');
+
+  function updateCounter(){
+    document.getElementById('curN').textContent=String(current+1).padStart(2,'0');
+    document.getElementById('progress').style.width=((current+1)/total*100)+'%';
+  }
+
+  function animateIn(slide){
+    if(!hasGSAP) return;
+    const reveals=slide.querySelectorAll('.reveal');
+    if(reveals.length){
+      gsap.fromTo(reveals,{opacity:0,y:20},{opacity:1,y:0,duration:.8,ease:'power3.out',stagger:.06,clearProps:'transform,opacity'});
+    }
+    const cards=slide.querySelectorAll('.glass, .tl-card');
+    if(cards.length){
+      gsap.fromTo(cards,{y:28,opacity:0},{y:0,opacity:1,duration:.9,ease:'power3.out',stagger:.07,delay:.15,clearProps:'transform,opacity'});
+    }
+    const rows=slide.querySelectorAll('table.matrix tr');
+    if(rows.length){
+      gsap.fromTo(rows,{x:-20,opacity:0},{x:0,opacity:1,duration:.55,ease:'power3.out',stagger:.06,delay:.2,clearProps:'transform,opacity'});
+    }
+  }
+
+  function showSlide(idx){
+    slides.forEach((s,i)=>{
+      if(i===idx){
+        s.classList.add('active');
+        s.style.visibility='visible';
+        s.style.opacity='1';
+        s.style.transform='translateX(0)';
+      }else{
+        s.classList.remove('active');
+        s.style.visibility='hidden';
+        s.style.opacity='0';
+      }
+    });
+  }
+
+  function goTo(n){
+    if(busy||n<0||n>=total||n===current)return;
+    busy=true;
+    const dir=n>current?1:-1;
+    const out=slides[current],inn=slides[n];
+
+    if(!hasGSAP){
+      showSlide(n);
+      current=n;updateCounter();busy=false;
+      return;
+    }
+
+    gsap.killTweensOf([out,inn]);
+    // Prep incoming slide
+    inn.classList.add('active');
+    gsap.set(inn,{visibility:'visible',opacity:0,x:60*dir});
+    gsap.set(out,{visibility:'visible'});
+
+    gsap.to(out,{opacity:0,x:-60*dir,duration:.5,ease:'power2.in',onComplete:()=>{
+      out.classList.remove('active');
+      out.style.visibility='hidden';
+      gsap.set(out,{x:0});
+    }});
+    gsap.to(inn,{opacity:1,x:0,duration:.65,ease:'power2.out',delay:.08,onComplete:()=>{
+      animateIn(inn);
+      current=n;updateCounter();busy=false;
+    }});
+  }
+
+  document.getElementById('next').onclick=()=>goTo(current+1);
+  document.getElementById('prev').onclick=()=>goTo(current-1);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown')goTo(current+1);
+    else if(e.key==='ArrowLeft'||e.key==='PageUp')goTo(current-1);
+    else if(e.key==='Home')goTo(0);
+    else if(e.key==='End')goTo(total-1);
+  });
+  // Wheel
+  let wheelT=0;
+  document.addEventListener('wheel',e=>{
+    const now=Date.now();if(now-wheelT<800)return;wheelT=now;
+    if(e.deltaY>0)goTo(current+1);else if(e.deltaY<0)goTo(current-1);
+  },{passive:true});
+  // Touch
+  let tx=0;
+  document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX});
+  document.addEventListener('touchend',e=>{
+    const dx=e.changedTouches[0].clientX-tx;
+    if(Math.abs(dx)>60){if(dx<0)goTo(current+1);else goTo(current-1)}
+  });
+
+  // initial reveal — make sure first slide is visible no matter what
+  showSlide(0);
+  if(hasGSAP) animateIn(slides[0]);
+  updateCounter();
+
+  // subtle parallax on cover
+  document.addEventListener('mousemove',e=>{
+    const x=(e.clientX/window.innerWidth-.5)*10;
+    const y=(e.clientY/window.innerHeight-.5)*10;
+    document.querySelectorAll('.slide.active h1').forEach(el=>{
+      el.style.transform=`translate(${x*.6}px,${y*.6}px)`;
+    });
+  });
+</script>
+</body>
+</html>
